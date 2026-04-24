@@ -1,0 +1,7 @@
+streamlit==1.43.0
+google-genai==1.7.0
+google-auth==2.38.0
+psycopg2-binary==2.9.10
+pandas==2.2.3
+langfuse==2.60.0
+python-dotenv==1.0.1

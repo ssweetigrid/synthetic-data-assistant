@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: dataassistant
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dataassistant"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    ports:
+      - "8501:8501"
+    volumes:
+      - ${GOOGLE_APPLICATION_CREDENTIALS_DIR:-./secrets}:/secrets:ro
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: dataassistant
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      # Your service account file (not the reference project's gcp-key.json name)
+      GOOGLE_APPLICATION_CREDENTIALS: /secrets/gd-gcp-internship-ds-sweeti.json
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
